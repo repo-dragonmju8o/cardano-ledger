@@ -1,14 +1,37 @@
-\documentclass[11pt,a4paper]{article}
+\documentclass[11pt,a4paper,dvipsnames,twosided]{article}
+\usepackage[deliverable]{IOHKCoverPage}
+
+% data for Deliverable header -- added by KH from an EU H2020 project template
+\DeliverableNumber{SL-D1}
+\DeliverableTitle{Design Specification for Delegation and Incentives in Cardano}{Delegation/Incentives Design Spec.}
+\DeliverableResponsible{Formal Methods Team}
+\EditorName{Philipp Kant, \IOHK}
+\Authors{Philipp Kant   \quad \texttt{<philipp.kant@iohk.io>}
+   \\[1em]
+   Lars Br\"unjes \quad \texttt{<lars.bruenjes@iohk.io>}
+   \\[1em]
+   Duncan Coutts  \quad \texttt{<duncan.coutts@iohk.io>}
+}
+\DueDate{1$^{\textrm{st}}$ November 2019}
+\SubmissionDate{28$^{\textrm{th}}$ October 2019}{2019/10/28}
+\LeaderName{Philipp Kant, \IOHK}
+\InstitutionAddress{\IOHK}
+\Version{1.10}
+\Project{Shelley Ledger}
+\DisseminationPU
+
 \usepackage[margin=2.5cm]{geometry}
+\usepackage{lscape}
 %\usepackage[a-1b]{pdfx}
 \usepackage{microtype}
 \usepackage{mathpazo} % nice fonts
 \usepackage{amsmath, amssymb, stmaryrd, latexsym, mathtools}
 \usepackage{extarrows}
 \usepackage{slashed}
-\usepackage[colon]{natbib}
+% \usepackage[colon]{natbib}
+\newcommand{\citep}[1]{\cite{#1}}
 \usepackage{todonotes}
-\usepackage[unicode=true,pdftex,pdfa]{hyperref}
+\usepackage[unicode=true,pdftex,pdfa,colorlinks=true]{hyperref}
 \usepackage[capitalise,noabbrev,nameinlink]{cleveref}
 \hypersetup{
   pdftitle={Design Specification for Delegation and Incentives in Cardano},
@@ -16,8 +39,8 @@
   breaklinks=true,
   bookmarks=true,
   colorlinks=false,
-  linkcolor={black},
-  citecolor={black},
+  linkcolor={blue},
+  citecolor={blue},
   urlcolor={blue},
   linkbordercolor={white},
   citebordercolor={white},
@@ -44,6 +67,132 @@
 
 \begin{document}
 
+
+  \cleardoublepage%
+  \tableofcontents%
+  \listoffigures%
+  \clearpage%
+
+  \begin{changelog}
+\change{2018-12-18}{PK, LB, DC}{FM (IOHK)}{First version that is considered stable enough to warrant V1. Some things still
+need to be pinned down.}
+\change{2019-01-07}{PK, LB, DC}{FM (IOHK)}{
+Changes after the first day of the Berlin workshop. TTL for transactions; stakepool registration.
+% - Add todo to clarify stakepool metadata
+% - Add section on TTL for transactions
+% - Elaboration and slight change to stake pool registration.
+
+%   After the first day of discussions in Berlin, we came to the conclusions that
+
+%   - we need a \emph{registered} staking key to collect rewards
+%   - this should \emph{not} be the same key that's used for participating in the
+%     protocol. For participation in the protocol, we want cold and operational
+%     keys, and using the same key to withdraw rewards is detrimental.
+%   - We needed more elaboration on the multiple owner use case, emphasising that
+%     the rewards for all owners are given to the operator.
+% - Resolved several todo items
+% - Include git revision in documents
+% - Explain why pool registration will not be censored.
+}
+\change{2019-01-08}{PK, LB, DC}{FM (IOHK)}{Changes after the second day of the Berlin workshop.
+Avoid Contention at Epoch Boundary. Refunds after stake pool retirement. Clarifications and corrections.}
+% - Avoid overloading the term "pool"
+% - Clarify that Treasury is a Sink for now.
+% - Avoid Contention at Epoch Boundary
+% - Decision made: refund for stake pool paid after retirement.
+% - Update to non-refundable part of deposits
+
+%   We figured out in the formal spec how to incrementally add the non-refundable
+%   part to the reward pool of all the relevant epochs, which is fairer than
+%   adding all of it to the reward pool where the resource is released.
+% - Correction: we're introducing four address types, not three
+%}
+\change{2019-03-01}{PK, LB, DC}{FM (IOHK)}{Incorporating further input from the workshop in Berlin, and following discussions,
+into the document. Transactions have to have at least one UTxO style input; stake pool metadata formats; choice of KES scheme; deposits information; clarify certificate replay protection; fix rewards to treasury for unregistered stake pool key; update  block validity to require operational key;
+additions to Operational Key section.}
+
+% - Decision: transactions have to have at least one UTxO style input
+
+% - Update: Stake pool metadata
+
+%   Specify the format for the metadata, and how it is provided. Streamlined the
+%   different sections that touch stake pool metadata.
+% - Elaborating further on why stake pool registrations will not be censored.
+% - Capture choice of KES scheme in design doc.
+% - Streamlining information on deposits
+
+%     Replacing an explanation of the concept with a link to the section where it's
+%     already explained.
+% - Elaborate on certificate replay protection
+
+%     The paragraph was not entirely true, it said there was only one possible source
+%     of funds in addition to UTxO entries, but with rewards accounts, there is
+%     another one.
+% - Fix that rewards go to treasury if reward key unregistered.
+
+%     We can not move them to the rewards pool -- if we did, it would create an
+%     incentive for all other leaders to censor a certificate that caused the pool to
+%     use a valid certificate.
+% - Update block validity to require operational key
+% - Additions to Operational Key section
+%     - They are compulsory
+%     - They will use KES
+%     - Operational Key Certificates will expire, to encourage key rotation
+%     - Slight Change in validity rules
+% - Add FAQ section to the delegation design doc
+% - Add a couple of todo entries
+% }
+\change{2019-04-05}{PK, LB, DC}{FM (IOHK)}{Rewrote the chapter on rewards.
+%
+% We had lots of discussions about how to properly account for the performance of
+% pools, particularly in Praos where the actual performance is not observable due
+% to the private leader schedule. We finally converged to a solution, leading to a
+% re-write of the incentives section.
+
+% Also, changed the title of the document, and made the capitalisation of ada
+% consistent.
+}
+\change{2019-04-08}{PK, LB, DC}{FM (IOHK)}{General review of the document.
+Mostly small things. Consistent wording, spelling, readability, removed some
+obsolete things.
+%
+% Removed the remaining todo items. Decisions we still need to make are now
+% tracked on github instead.
+%
+% Moved the section on detecting stale stake into an appendix, and changed it to
+% reflect the design where stake that is not delegated to an active pool is
+% ignored (which solves the problem of stale stake to a large degree).
+}
+\change{2019-04-11}{PK, LB, DC}{FM (IOHK)}{Some subtle corrections in the rewards chapter after review by Aikaterina.
+First version officially published on the IOHK blog.}
+\change{2019-05-17}{PK, LB, DC}{FM (IOHK)}{Some clarifications in response to review by the auditors.}
+\change{2019-06-07}{PK, LB, DC}{FM (IOHK)}{Update section on script addresses.}
+     \change{2019/10/09}{Kevin Hammond}{FM (IOHK)}{Added standard cover page.}
+      \end{changelog}
+      \clearpage%
+\begin{landscape}
+\floatstyle{plain}
+\restylefloat{figure}
+\begin{figure*}
+\includegraphics[scale=0.8,angle=90]{d1-depends.pdf}
+\caption{Positioning of this Deliverable (outlined in red).}
+\end{figure*}
+\end{landscape}
+\floatstyle{boxed}
+\restylefloat{figure}
+\cleardoublepage
+% \begin{center}
+%   \large{Executive Summary}
+% \end{center}
+
+% \noindent
+% This document provides a formal specification of the Cardano ledger for use in the Shelley implementation.
+% It is intended to form the basis for an executable specification that will be the basis of the initial
+% release.
+% \cleardoublepage
+\renewcommand{\thepage}{\arabic{page}}
+\setcounter{page}{1}
+
 \title{Engineering Design Specification \\
   for Delegation and Incentives \\
   in Cardano--Shelley \\
@@ -67,9 +216,10 @@ Lars Br\"unjes, Jared Corduan, Duncan Coutts, Philipp Kant,
 Dimitris Karakostas, Aggelos Kiayias, Elias Koutsoupias, Mario
 Larangeira, Damian Nadales, Aikaterini-Panagiota Stouka.
 
-\tableofcontents
-\listoffigures
-\listoftodos
+%\tableofcontents
+%\listoffigures
+%% Not in final version -- KH
+%\listoftodos
 
 \section{Purpose}
 \label{purpose}
@@ -440,7 +590,7 @@ system entities.
                      , node distance = 8em and 10em
                      , text width = 5em
                      , font = \footnotesize
-                     , >={Latex[width=0.5em, length=0.5em]}                     
+                     , >={Latex[width=0.5em, length=0.5em]}
                      , every node/.style = { rectangle
                                          , rounded corners
                                          , draw = black
@@ -517,7 +667,7 @@ delegation:
                      , node distance = 8em and 10em
                      , text width = 5em
                      , font = \footnotesize
-                     , >={Latex[width=0.5em, length=0.5em]}                     
+                     , >={Latex[width=0.5em, length=0.5em]}
                      , every node/.style = { rectangle
                                            , rounded corners
                                            , draw = black
@@ -552,7 +702,7 @@ delegation:
            (spool);
   \draw[-] (skey) edge node[pos=0.1] {$1$}
                        node[pos=0.9] {$1$}
-           (racc);           
+           (racc);
   % Horizontal lines.
   \tikzset{every node/.style={align=left, right}}
   \draw[-] (addr) edge node[pos=0.1] {$n$}
@@ -880,7 +1030,7 @@ Subsequent sections provide more details.
           , cert/.style={fill=green!10}
           , dummy/.style={draw=none}
           }
-  
+
   \node (skeys) [key] {Staking keys};
   \node (scold) [key, right = of skeys] {Stake pool keys (cold)};
   \node (shot) [key, right = of scold] {Stake pool keys (hot)};
@@ -890,7 +1040,7 @@ Subsequent sections provide more details.
   \node (pd) [cert, below = of scold] {Pool\\ retirement};
   \node (dcert) [cert] at ($(skeyr)!0.5!(pr)$) {Delegation certificate};
   \node (dummy) [dummy, above = of shot] {};
-  \node (lwdcert) [cert] at ($(pr)!0.5!(dummy)$) {Operational key\\certificate};  
+  \node (lwdcert) [cert] at ($(pr)!0.5!(dummy)$) {Operational key\\certificate};
 
   \tikzset{every node/.style={align=center, text width=7em, text=brown}}
   %%
@@ -902,24 +1052,24 @@ Subsequent sections provide more details.
   \draw[dashed, ->] (scold) edge node[above] {Grants\\ staking rights}
             (shot);
   % Vertical lines.
-  \draw[->] (skeys) edge 
+  \draw[->] (skeys) edge
             (skeyr);
-  \draw[->] (skeys) edge 
+  \draw[->] (skeys) edge
             (skeyd);
-  \draw[->] (scold) edge 
+  \draw[->] (scold) edge
             (pr);
-  \draw[->] (scold) edge 
-            (pd);            
-  \draw[->] (skeys) edge 
+  \draw[->] (scold) edge
+            (pd);
+  \draw[->] (skeys) edge
             (dcert);
-  \draw[->] (scold) edge 
+  \draw[->] (scold) edge
             (dcert);
-  \draw[->] (scold) edge 
+  \draw[->] (scold) edge
             (lwdcert);
-  \draw[->] (shot) edge 
-            (lwdcert);                            
+  \draw[->] (shot) edge
+            (lwdcert);
   \end{tikzpicture}
-                   
+
   \caption{Relationships between the different keys and certificates}
   \label{fig:relationship-keys-certificates}
 \end{figure}
@@ -1570,7 +1720,7 @@ already up to date and receives two conflicting blocks that add to its current
 chain, the length will of course always be the same. But this rule is important:
 if we did not compare the lengths of the chains before giving preference to the
 block with the newer operational certificate, it would be possible to force a
-node to do a rollback of arbitraty length, by sending it a block from a past
+node to do a rollback of arbitrary length, by sending it a block from a past
 slot, signed using a newer certificate than the block that the node already has
 in its chain for that slot. This would open up an attack where a stake pool
 operator could force nodes to do arbitrary rollbacks.
@@ -1652,7 +1802,7 @@ leader schedule for the next epoch:
     any node.
   \item For the active OBFT slots, the old core nodes will create blocks, in a
     round-robin fashion as per OBFT.
-  \item 
+  \item
     Blocks produced according to this schedule for the active OBFT slots shall
     be considered valid by all nodes.
   \end{itemize}
@@ -1661,7 +1811,7 @@ leader schedule for the next epoch:
 \subsubsection{Rewards during the Transition Phase}
 \label{rewards-during-the-transition-phase}
 
-We do this soft transition as a derisking strategy, so that we can intervene in
+We do this soft transition as a de-risking strategy, so that we can intervene in
 case we observe any difficulties in the decentralised system. But we do not want
 this to have an effect on the rewards that pools get. Operational difficulties
 of the overall system that cause us to slow down the transition should not
@@ -1961,7 +2111,7 @@ Doing all that \emph{at} the transition between two epochs is far from ideal. It
 creates a time period where all the nodes will need additional resources. It
 also requires that all nodes finish those calculations within a single slot
 length, and failure to do so will result in missed blocks and temporary forks.
-Worse, since this period of increased activity is perfectly predictble, any
+Worse, since this period of increased activity is perfectly predictable, any
 attacker of the system can leverage this, and time their attack appropriately to
 maximise impact. Effectively, a predetermined breaking point is introduced at
 the epoch boundary.
@@ -2247,7 +2397,7 @@ pointing to a JSON object with the following content:
   keywords that can be used to filter stake pools in the wallet UI. For example,
   a stake pool that gives their rewards to a charity might indicate this by
   using a ``charity'' tag. Other tags could specify the geographic location, or
-  whether a pool is running on cloud infrastructure or a physcial server owned
+  whether a pool is running on cloud infrastructure or a physical server owned
   by the pool operator.
 \end{description}
 All characters in the metadata will be UTF8 encoded. The metadata is restricted
@@ -2282,7 +2432,7 @@ Another function that the metadata proxy servers provide is filtering malicious
 entries: it is possible to embed a variety of malicious content in the metadata,
 and in particular via the link to the stake pool's homepage. Should it become
 known that a particular pool hosts dangerous or illegal
-content\footnote{for example phishing or trojan software, with the purpose of
+content\footnote{for example phishing or Trojan software, with the purpose of
   infecting the computer the wallet is running on}, maintainers of
 a metadata proxy can filter that entry and not provide it to wallets. This is an
 advantage over writing the metadata directly to the chain, in which case there
@@ -2671,7 +2821,7 @@ where
   which we want to calculate the rewards pot.
 \end{itemize}
 
-The dependece on \(\eta\) incentivises cooperative behaviour, and in particular
+The dependence on \(\eta\) incentivises cooperative behaviour, and in particular
 discourages the pools sabotaging each others blocks. Note that \(\eta\) can
 exceed \(1\) when there are more blocks produced in an epoch than would be
 expected on average. But the product \(\min(\eta, 1)\rho\) is always bounded by
@@ -2727,7 +2877,7 @@ the stake pledged by the owner(s)). This does eliminate any incentive for a pool
 to try to sabotage another pool (be it through ignoring their blocks, or even by
 mounting DoS attacks on their nodes). However, it does not incentivise pool
 operators to ensure that their pool performs well (i.e., produces most of the
-blocks it is eligible to create). This invites freeriders, pools that rely on
+blocks it is eligible to create). This invites free-riders, pools that rely on
 other pools to maintain the system, and collect rewards without doing any work.
 
 For Cardano, we will stay close to the scheme of~\citep{bkks2018}, but we will
@@ -2983,7 +3133,7 @@ the owner(s).
 \subsubsection{Non-Myopic Pool Stake}
 \label{non-myopic-pool-stake}
 
-Consider a pool with pleded owner stake \(s\), total stake \(\sigma\) and rank
+Consider a pool with pledged owner stake \(s\), total stake \(\sigma\) and rank
 \(r\). We define its \emph{non-myopic stake} \(\sigma_\mathrm{nm}\) as
 \[
     \sigma_\mathrm{nm}(s,\sigma,r) :=
@@ -3035,7 +3185,7 @@ of the owners' stake and the stake that this member chooses to delegate.
 Using the apparent performance of a pool \emph{within the last epoch} is not
 suitable for determining the long-term expected rewards for delegating to a
 pool. Rather, one should use the average apparent performance over several
-epochs. This avoids prefering or discarding a pool just because it performed
+epochs. This avoids preferring or discarding a pool just because it performed
 exceptionally well or bad in one particular epoch. If the ratio of the number of
 stake pools and the number of expected blocks per epoch is large, this becomes
 even more important, since the apparent performance in a single epoch would be
@@ -3125,7 +3275,7 @@ quickly react to changes and always choose the strategy that maximizes their own
 rewards.
 
 Daedalus will make this information readily available, as detailed in
-\cref{display-of-stake-pools-in-the-wallet}. 
+\cref{display-of-stake-pools-in-the-wallet}.
 
 \subsection{Deciding on Good Values for the Parameters}
 \label{deciding-on-good-values-for-the-parameters}
@@ -3703,7 +3853,7 @@ In the following, we describe how the requirements listed in
   fees for using multiple staking keys. This will give them a level of
   pseudonymity that is not worse than that in the Ethereum network.
 
-  They can also choose to use a distinct staking key per address, or addesses
+  They can also choose to use a distinct staking key per address, or addresses
   with no staking key at all, which gives pseudonymity that is no worse than in
   Bitcoin.
 
@@ -3744,7 +3894,7 @@ discarded for Cardano.
   \end{itemize}
 \item
   We wish to avoid arbitrary growth in the UTxO (or any other globally
-  replicated record, eg contents of epoch boundary blocks).
+  replicated record, e.g. contents of epoch boundary blocks).
 
   \begin{itemize}
   \item
@@ -4281,7 +4431,7 @@ there is no hope to achieve this, and the rational behaviour is to just play by
 the rules and include the certificate.
 
 The situation where each pool accepts submitted certificates is a \emph{Nash
-  Equlibrium}, where no player can benefit from deviating from this beaviour.
+  Equilibrium}, where no player can benefit from deviating from this behaviour.
 Such configurations are stable, since getting to a different state requires
 either collusion between a large number of players, or players acting
 irrationally against their own interests.
@@ -4320,7 +4470,8 @@ partake in malicious behaviour and attack the system, against their direct
 incentives.
 
 \addcontentsline{toc}{section}{References}
-\bibliographystyle{plainnat}
+%\bibliographystyle{plainnat}
+\bibliographystyle{habbrv}
 \bibliography{references}
 
 \end{document}
