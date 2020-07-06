@@ -25,11 +25,6 @@ library
   exposed-modules:     Control.State.Transition
                      , Control.State.Transition.Extended
                      , Control.State.Transition.Simple
-                     , Control.State.Transition.Invalid.Trace
-                     , Control.State.Transition.Generator
-                     , Control.State.Transition.Trace
-                     , Control.State.Transition.Trace.Generator.QuickCheck
-                     , Hedgehog.Extra.Manual
                      , Data.AbstractSize
   -- other-modules:
   -- other-extensions:
@@ -38,16 +33,11 @@ library
                      , containers
                      , cryptonite
                      , free
-                     , goblins
-                     , hedgehog >= 1.0
-                     , tasty-hunit
-                     , lens
                      , mtl
                      , transformers >= 0.5
-                     , QuickCheck
                      -- IOHK deps
-                     , cardano-prelude
                      , cardano-crypto-class
+                     , cardano-prelude
   hs-source-dirs:      src
   default-language:    Haskell2010
   ghc-options:        -Wall
@@ -78,41 +68,6 @@ test-suite doctests
                      , small-steps
 
   build-tool-depends: doctest-discover:doctest-discover
-  ghc-options:        -Wall
-                      -Wcompat
-                      -Wincomplete-record-updates
-                      -Wincomplete-uni-patterns
-                      -Wredundant-constraints
-                      -threaded
-
-  if (!flag(development))
-    ghc-options:      -Werror
-
-
-test-suite examples
-  hs-source-dirs:      test
-  main-is:             examples/Main.hs
-  other-modules:       Control.State.Transition.Examples.Sum
-  other-modules:       Control.State.Transition.Examples.GlobalSum
-                     , Control.State.Transition.Examples.CommitReveal
-  type:                exitcode-stdio-1.0
-  default-language:    Haskell2010
-  build-depends:       base
-                     , containers
-                     , hedgehog >= 1.0
-                     , mtl
-                     , tasty
-                     , tasty-hedgehog
-                     , tasty-expected-failure
-                     , QuickCheck
-                     , tasty-quickcheck
-                     , tasty-hunit
-                     , Unique
-                     -- IOHK deps
-                     , cardano-crypto-class
-                     , cardano-binary
-                     -- Local deps
-                     , small-steps
   ghc-options:        -Wall
                       -Wcompat
                       -Wincomplete-record-updates
