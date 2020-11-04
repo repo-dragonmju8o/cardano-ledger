@@ -214,7 +214,6 @@ transaction_metadata =
 
 vkeywitness = [ $vkey, $signature ]
 
-; explicit CBOR list of length 5
 bootstrap_witness =
   [ public_key : $vkey
   , signature  : $signature
