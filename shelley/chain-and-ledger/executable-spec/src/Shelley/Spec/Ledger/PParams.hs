@@ -16,6 +16,7 @@ module Shelley.Spec.Ledger.PParams
   ( PParams' (..),
     PParams,
     emptyPParams,
+    HKD,
     ProtVer (..),
     PPUpdateEnv (..),
     ProposedPPUpdates (..),
