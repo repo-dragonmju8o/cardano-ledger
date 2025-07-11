@@ -2,17 +2,18 @@
 {-# LANGUAGE ScopedTypeVariables #-}
 {-# LANGUAGE TypeApplications #-}
 
-module Test.Cardano.Ledger.Conway.GoldenSpec (spec) where
+module Test.Cardano.Ledger.Dijkstra.GoldenSpec (spec) where
 
-import Paths_cardano_ledger_conway (getDataFileName)
+import Cardano.Ledger.Dijkstra (DijkstraEra)
+import Paths_cardano_ledger_dijkstra (getDataFileName)
 import Test.Cardano.Ledger.Common
-import Test.Cardano.Ledger.Conway.Era (ConwayEraTest)
 import Test.Cardano.Ledger.Core.JSON (goldenJsonPParamsSpec, goldenJsonPParamsUpdateSpec)
+import Test.Cardano.Ledger.Dijkstra.Era ()
 
-spec :: forall era. ConwayEraTest era => Spec
+spec :: Spec
 spec =
   describe "Golden" $ do
     beforeAll (getDataFileName "golden/pparams.json") $
-      goldenJsonPParamsSpec @era
+      goldenJsonPParamsSpec @DijkstraEra
     beforeAll (getDataFileName "golden/pparams-update.json") $
-      goldenJsonPParamsUpdateSpec @era
+      goldenJsonPParamsUpdateSpec @DijkstraEra
